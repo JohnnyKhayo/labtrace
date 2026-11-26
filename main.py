@@ -61,7 +61,7 @@ def show_authentication():
                     st.info("You can now log in using your new account.")
                 else:
                      st.error(message)
-                     
+
 
 #analytics function
 
@@ -105,7 +105,19 @@ def show_overview(samples):
         st.bar_chart(type_data, height=250)
 
 
-    #Main application
+#Export function/csv
+
+def export_samples(samples):
+    if not samples:
+        st.info("No samples available to export.")
+        return
+
+    df = pd.DataFrame(samples)
+    csv_data = df.to_csv(index=False)
+    st.download_button(label="Download Samples CSV", data=csv_data, file_name="labtrace_samples.csv", mime="text/csv")
+
+
+#Main application
 def show_dashboard():
 
     user = st.session_state.user
@@ -127,6 +139,7 @@ def show_dashboard():
 #connect analytics to dashboard
     samples = database.get_all_samples()
     show_overview(samples)
+    export_samples(samples)
 
     st.divider()
 
@@ -232,8 +245,7 @@ def show_dashboard():
             st.info("No samples to delete.")
 
         else:
-            sample_ids = [
-                s["sample_id"] for s in samples]
+            sample_ids = [s["sample_id"] for s in samples]
 
             selected_id = st.selectbox(
                 "Select Sample to Delete", sample_ids, key="delete_select")
