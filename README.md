@@ -1,3 +1,55 @@
+# LabTrace - Laboratory Sample Tracking System
+
+LabTrace is a laboratory sample management application built with Python, Streamlit, and SQLite.
+
+It helps laboratory personnel organize and monitor laboratory samples through a centralized system for registering specimens, retrieving records, searching samples, updating processing statuses, and managing laboratory information.
+
+The application also provides a summary dashboard for monitoring registered samples and their distribution across different processing stages.
+
+## Features
+
+- Sample registration and management
+- Sample listing and record retrieval
+- Search samples by Sample ID or sample type
+- Update sample processing statuses
+- Delete samples with confirmation
+- Sample input validation using regular expressions
+- Unique Sample ID enforcement
+- Processing status validation
+- Dashboard with sample statistics
+- User authentication and account management
+- Secure password hashing
+- User role information
+- SQLite database storage
+- Persistent data storage
+- Database error handling
+- CSV export of sample records
+
+## Technologies Used
+
+- Python
+- Streamlit
+- SQLite
+- Regular Expressions
+- Object-Oriented Programming
+- Git and GitHub
+
+## Project Structure
+
+```text
+LabTrace/
+│
+├── main.py
+├── database.py
+├── sample.py
+├── auth.py
+├── labtrace.db
+├── requirements.txt
+├── README.md
+└── .gitignore
+
+
+
 
 # LabTrace - Laboratory Sample Tracking System
 
@@ -97,30 +149,28 @@ The application will open in your default web browser.
 
 ## Application Architecture
 
-LabTrace separates its responsibilities into three main Python modules.
+LabTrace separates its responsibilities into four main Python modules.
 
 ### main.py
 
 Handles the Streamlit user interface and application logic.
 
 It includes:
-
+- Sample registration and management
 - Sample listing and searching
-- Sample registration forms
-- Sample status update controls
-- Sample deletion with confirmation
-- Summary statistics
+- Sample status updates and deletion
+- Dashboard statistics
+- CSV export
+- User authentication interface
 - User input handling and feedback messages
 
 ### database.py
 
 Handles SQLite database operations, including:
-
 - Establishing database connections
-- Initializing the samples table
-- Adding new sample records
-- Retrieving registered samples
-- Updating sample statuses
+- Initializing database tables
+- Adding and retrieving sample records
+- Updating sample information
 - Deleting sample records
 
 ### sample.py
@@ -134,6 +184,15 @@ It is responsible for:
 - Checking required sample information
 - Validating processing statuses
 - Managing sample status transitions
+
+## auth.py
+Handles user authentication and account-related operations, including:
+- Creating the users table
+- User account registration
+- Password hashing and verification
+- User authentication
+- Secure password handling
+- Storing user role information
 
 ## Database
 
@@ -150,70 +209,95 @@ The `samples` table contains the following fields:
 | Status | Current sample processing status |
 | Notes | Optional additional sample information |
 
+The application also maintains a users table for user authentication and account information.
+
 SQLite provides persistent local storage without requiring a separate database server.
+
+Database tables are initialized automatically by the application.
 
 ## Sample Processing Workflow
 
 Each registered sample is assigned a processing status to help monitor its progress through the laboratory.
 
 The application supports four statuses:
-
-- **Collected:** The sample has been registered in the system.
-- **Processing:** The sample is undergoing laboratory processing.
-- **Completed:** Processing has been completed.
-- **Archived:** The sample has reached the archived stage.
-
-The `Sample` class defines the permitted statuses and validates status changes.
+- Collected: The sample has been registered in the system.
+- Processing: The sample is undergoing laboratory processing.
+- Completed: Processing has been completed.
+- Archived: The sample has reached the archived stage.
+The Sample class defines the permitted statuses and validates status changes.
 
 ## Sample Validation
 
 Sample records are validated before being added to the database.
 
 Validation checks include:
-
 - Sample IDs must not be empty.
 - Sample IDs can only contain letters, numbers, and hyphens.
-- Sample type must be provided.
-- Sample type must contain at least one letter.
-- Collector information must be provided.
-- Collector information must contain at least one letter.
+- Sample type must be provided and contain at least one letter.
+- Collector information must be provided and contain at least one letter.
 - Sample status must be one of the predefined statuses.
-
+- Duplicate Sample IDs are rejected.
 The database also enforces constraints such as unique Sample IDs and non-null required fields.
 
 ## Search and Filtering
 
-The application provides a search field that allows users to find registered samples using:
-
+The application allows users to locate registered samples using:
 - Sample ID
 - Sample type
-
-Searches are case-insensitive, making it easier to locate records without needing to match the exact capitalization.
+Searches are case-insensitive, making it easier to retrieve records without matching exact capitalization.
 
 ## Summary Dashboard
 
-The summary section provides an overview of registered laboratory samples.
+The dashboard provides an overview of registered laboratory samples.
 
 It displays:
-
 - Total number of registered samples
 - Number of samples in each processing status
+This helps users monitor sample distribution across the laboratory workflow.
 
-This provides a quick overview of sample distribution across the laboratory workflow.
+## Data Export
+LabTrace supports exporting sample records in CSV format, allowing users to download and use laboratory records outside the application.
+
+The export functionality uses Python's built-in csv and io modules together with Streamlit's download functionality.
+
+## Dependencies
+LabTrace uses Streamlit as its main third-party dependency.
+
+Other operations rely on Python's built-in modules, including:
+- sqlite3 for database connectivity
+- hashlib for password hashing
+- secrets for secure random values
+- hmac for secure comparison
+- re for regular expression validation
+- csv for CSV generation
+- io for in-memory file handling
+These standard library modules do not require separate installation.
+
+SQLite is included with Python through the sqlite3 module and does not need to be installed separately.
+
+Install the required third-party packages using:
+
+```bash
+pip install -r requirements.txt
+```
+
 
 ## Future Improvements
 
 - Sample collection date and time tracking
 - Sample rejection and rejection reasons
-- Advanced search and filtering
-- Export sample records to CSV
-- Dashboard charts and visual analytics
-- User authentication and access control
 - Sample processing history
-- Laboratory staff management
+- Advanced search and filtering
+- Dashboard charts and visual analytics
+- Role-based access control and administrative management
 - Database backup and recovery
 - Automated testing
+- Integration with external laboratory information systems
 
 ## License
 
 This project is licensed under the MIT License. Feel free to use and modify this script as you see fit.
+
+### Author:
+Johnstone Khayo
+GitHub: https://github.com/JohnnyKhayo
