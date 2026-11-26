@@ -2,6 +2,8 @@ import streamlit as st
 import database
 import sqlite3
 import auth
+from collections import Counter
+import pandas as pd
 
 st.set_page_config(page_title="LabTrace", layout="wide")
 
@@ -58,7 +60,49 @@ def show_authentication():
                     st.success(message)
                     st.info("You can now log in using your new account.")
                 else:
-                    st.error(message)
+                     st.error(message)
+                     
+
+#analytics function
+
+def show_overview(samples):
+
+    st.subheader("Dashboard Overview")
+
+    status_counts = Counter(s["status"] for s in samples)
+
+    type_counts = Counter(s["sample_type"] for s in samples)
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Total Samples", len(samples))
+    col2.metric("Sample Types", len(type_counts))
+    col3.metric("Status Categories", len(status_counts))
+
+    st.divider()
+
+    if not samples:
+        st.info("No sample records available yet.")
+        return
+
+    chart1, chart2 = st.columns(2)
+
+    with chart1:
+        st.write("**Samples by Status**")
+
+        status_data = pd.DataFrame(
+            status_counts.items(),
+            columns=["Status", "Count"]).set_index("Status")
+
+        st.bar_chart(status_data, height=250)
+
+    with chart2:
+        st.write("**Samples by Type**")
+
+        type_data = pd.DataFrame(type_counts.items(),
+            columns=["Sample Type", "Count"]).set_index("Sample Type")
+
+        st.bar_chart(type_data, height=250)
 
 
     #Main application
@@ -80,12 +124,15 @@ def show_dashboard():
             del st.session_state.user
             st.rerun()
 
+#connect analytics to dashboard
+    samples = database.get_all_samples()
+    show_overview(samples)
+
     st.divider()
 
     # sample management tabs
-    tab1, tab2, tab3, tab4, tab5 = st.tabs(
-        ["List", "Add", "Update", "Delete", "Summary"])
-
+    tab1, tab2, tab3, tab4 = st.tabs( ["List", "Add", "Update", "Delete"])
+    
     # LIST SAMPLES
     with tab1:
         st.subheader("All Samples")
@@ -208,27 +255,6 @@ def show_dashboard():
                 except sqlite3.Error:
                     st.error("Could not delete sample due to a database error.")
 
-    # SUMMARY
-    with tab5:
-        st.subheader("Summary")
-        samples = database.get_all_samples()
-
-        if not samples:
-            st.info("No samples yet.")
-
-        else:
-            from collections import Counter
-
-            status_counts = Counter(s["status"] for s in samples)
-            st.metric("Total Samples", len(samples))
-            st.write("**Samples by status:**")
-
-            for status, count in sorted(status_counts.items()):
-                st.write(f"**{status}:** {count}")
-
-            st.divider()
-
-            st.caption("LabTrace • Sample tracking tool")
 
 # MY APP ENTRY POINT
 
