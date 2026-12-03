@@ -4,6 +4,7 @@ import sqlite3
 import auth
 from collections import Counter
 import pandas as pd
+import scraper
 
 st.set_page_config(page_title="LabTrace", layout="wide")
 
@@ -113,6 +114,9 @@ def export_samples(samples):
     csv_data = df.to_csv(index=False)
     st.download_button(label="Download Samples CSV", data=csv_data, file_name="labtrace_samples.csv", mime="text/csv")
 
+@st.cache_data(ttl=3600)
+def load_guidelines():
+    return scraper.fetch_guidelines()
 
 #Main application
 def show_dashboard():
@@ -139,6 +143,33 @@ def show_dashboard():
     show_overview(samples)
     export_samples(samples)
 
+
+    # Guidelines
+    with st.expander("Specimen Collection Guidelines (Texas DSHS)"):
+        guidelines = load_guidelines()
+
+        if not guidelines:
+            st.info("No guidelines were retrieved.")
+
+        elif guidelines[0]["title"] == "Network error":
+            st.warning("Guidelines temporarily unavailable.")
+            st.caption(guidelines[0]["summary"])
+
+        elif guidelines[0]["title"] == "Extraction error":
+            st.warning(guidelines[0]["summary"])
+
+        else:
+            for item in guidelines:
+                st.markdown(f"**{item['title']}**")
+                st.write(item["summary"])
+                st.divider()
+
+            st.caption(
+                "Source: Texas DSHS Laboratory Testing Services Manual. "
+                "Data is cached."
+        )
+
+    
     st.divider()
 
     # sample management tabs
