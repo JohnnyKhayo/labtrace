@@ -13,9 +13,7 @@ auth.create_users_table()
 
 
 #Authentication interface
-
 def show_authentication():
-
     st.title("LabTrace")
     st.write("Track lab samples and their status.")
 
@@ -38,7 +36,7 @@ def show_authentication():
                 else:
                     st.error(result)
 
-#Registration form
+#Registration
     with tab2:
         st.subheader("Create Staff Account")
         with st.form("registration_form"):
@@ -63,16 +61,14 @@ def show_authentication():
                      st.error(message)
 
 
-#analytics function
-
+#analytics Analytics
 def show_overview(samples):
 
     st.subheader("Dashboard Overview")
-
     status_counts = Counter(s["status"] for s in samples)
-
     type_counts = Counter(s["sample_type"] for s in samples)
 
+# divide dashboard 3 columns for summary metrics.
     col1, col2, col3 = st.columns(3)
 
     col1.metric("Total Samples", len(samples))
@@ -87,6 +83,7 @@ def show_overview(samples):
 
     chart1, chart2 = st.columns(2)
 
+# status chart
     with chart1:
         st.write("**Samples by Status**")
 
@@ -96,6 +93,7 @@ def show_overview(samples):
 
         st.bar_chart(status_data, height=250)
 
+# sample type freq data>dataframe
     with chart2:
         st.write("**Samples by Type**")
 
@@ -106,7 +104,6 @@ def show_overview(samples):
 
 
 #Export function/csv
-
 def export_samples(samples):
     if not samples:
         st.info("No samples available to export.")
@@ -121,11 +118,12 @@ def export_samples(samples):
 def show_dashboard():
 
     user = st.session_state.user
+
     st.title("LabTrace")
     st.write("Track laboratory samples and their status.")
 
     # User inf and logout
-    col1, col2 = st.columns([4, 1])
+    col1, col2 = st.columns([4, 1]) #user info allocated more screen space than logout btn
 
     with col1:
         st.write(f"Welcome, **{user['full_name']}**")
@@ -160,6 +158,7 @@ def show_dashboard():
                 if term in str(s.get("sample_id") or "").lower()
                 or term in str(s.get("sample_type") or "").lower()]
 
+# Display matching records in an interactive data table.
         if samples:
             st.dataframe(samples, use_container_width=True)
         else:
@@ -184,7 +183,9 @@ def show_dashboard():
             if submitted:
 
                 from sample import Sample
+                # create sample object using submitted info
                 sample = Sample(sample_id, sample_type, collected_by, notes=notes)
+                #run object val method
                 error = sample.is_valid()
 
                 if error:
@@ -250,6 +251,7 @@ def show_dashboard():
             selected_id = st.selectbox(
                 "Select Sample to Delete", sample_ids, key="delete_select")
 
+        # reset confirmation checkbox
             if st.session_state.get("reset_delete_confirm", False):
                 st.session_state.delete_confirm = False
                 st.session_state.reset_delete_confirm = False

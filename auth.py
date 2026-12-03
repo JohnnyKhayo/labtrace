@@ -6,7 +6,7 @@ import hmac
 import sqlite3
 
 from contextlib import closing
-from database import get_connection
+from database import get_connection #to sqlite
 
 ITERATIONS = 600_000
 
@@ -23,16 +23,18 @@ def create_users_table():
                     password_hash TEXT NOT NULL,
                     salt TEXT NOT NULL,
                     role TEXT NOT NULL DEFAULT 'staff'
-                        CHECK(role IN ('admin', 'staff')),
+                    CHECK(role IN ('admin', 'staff')),
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )""")
-
+            
+# email validation
 def validate_email(email):
     """Check whether an email has a basic valid format."""
 
     pattern = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
     return bool(re.fullmatch(pattern, email.strip()))
 
+# password validation
 def validate_password(password):
     """Check password requirements."""
 
@@ -57,15 +59,14 @@ def hash_password(password, salt=None):
 
     return password_hash, salt
 
-
+# password verification
 def verify_password(password, stored_hash, salt):
     """Check a password against its stored hash."""
 
     password_hash, _ = hash_password(password, salt)
-
     return hmac.compare_digest(stored_hash, password_hash)
 
-
+# user registration
 def register_user(full_name, email, password, confirm_password):
     """Register a new staff account."""
 
@@ -96,6 +97,7 @@ def register_user(full_name, email, password, confirm_password):
     # Hash password before storing it
     password_hash, salt = hash_password(password)
 
+# DATABASE INSERTION
     try:
         with closing(get_connection()) as conn:
             with conn:
@@ -104,8 +106,7 @@ def register_user(full_name, email, password, confirm_password):
                         full_name,
                         email,
                         password_hash,
-                        salt
-                    )
+                        salt)
                     VALUES (?, ?, ?, ?)
                 """, (
                     full_name,
@@ -120,7 +121,7 @@ def register_user(full_name, email, password, confirm_password):
         return False, "An account with this email already exists."
 
 
-
+# user auth & login
 def authenticate_user(email, password):
     """Verify login credentials and return safe user details."""
 
@@ -129,6 +130,7 @@ def authenticate_user(email, password):
     if not email or not password:
         return False, "Invalid email or password."
 
+# retrieve user records
     with closing(get_connection()) as conn:
         user = conn.execute("""
             SELECT
@@ -142,7 +144,7 @@ def authenticate_user(email, password):
             WHERE email = ?
         """, (email,)).fetchone()
 
-
+# check user existence
     if user is None:
         return False, "Invalid email or password."
 

@@ -60,7 +60,6 @@ It helps laboratory personnel organize and monitor laboratory samples by providi
 The application also provides a summary dashboard that displays the total number of registered samples and their distribution across different processing stages.
 
 ## Features
-
 - Sample management dashboard
 - Total number of registered samples
 - Sample distribution by processing status
@@ -284,15 +283,17 @@ pip install -r requirements.txt
 
 ## Future Improvements
 
-- Sample collection date and time tracking
-- Sample rejection and rejection reasons
-- Sample processing history
-- Advanced search and filtering
-- Dashboard charts and visual analytics
-- Role-based access control and administrative management
-- Database backup and recovery
-- Automated testing
-- Integration with external laboratory information systems
+## Future Improvements
+
+- Integration of web scraping to retrieve and extract standard laboratory specimen handling guidelines from external sources.
+- Automated retrieval and parsing of specimen-specific storage and transportation recommendations.
+- Sample processing history and audit logging.
+- Advanced search and filtering capabilities.
+- Role-based access control and administrative user management.
+- Automated unit and integration testing.
+- Database backup and recovery mechanisms.
+- Improved application deployment and configuration management.
+- Integration with external laboratory information systems.
 
 ## License
 

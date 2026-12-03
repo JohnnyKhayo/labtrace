@@ -11,7 +11,8 @@ class Sample:
         self.collected_by = collected_by.strip()
         self.status = status
         self.notes = notes.strip()
-
+        
+#  validate sample information
     def is_valid(self):
         """Return an error message if invalid, otherwise return empty string."""
         if not self.sample_id:
@@ -36,6 +37,7 @@ class Sample:
             return "Invalid status."
         return ""
 
+#    change the a sample status.
     def move_to(self, new_status):
         """Change the sample status to a new valid status."""
         if new_status not in self.STATUSES:
